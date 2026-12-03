@@ -14,49 +14,112 @@ const COMIC_CATEGORIES = [
     id: "01",
     slug: "one-piece",
     label: "01. One Piece",
-    queries: ["one piece manga eiichiro oda", "one piece comic volume", "one piece graphic novel"]
+    queries: ["one piece manga eiichiro oda", "one piece comic", "one piece adventure"]
   },
   {
     id: "02",
     slug: "naruto-boruto",
     label: "02. Naruto & Boruto",
-    queries: ["naruto manga masashi kishimoto", "boruto manga naruto next generations", "naruto comic shippuden"]
+    queries: ["naruto manga masashi kishimoto", "boruto manga", "naruto comic"]
   },
   {
     id: "03",
     slug: "komik-jadul",
     label: "03. Komik Jadul & Arsip Klasik",
-    queries: ["classic comics golden silver age", "vintage comic book archive", "komik lama cerita bergambar", "retro comic strip anthology"]
+    queries: ["classic comics", "vintage comic book", "retro comics archive", "golden age comics"]
   },
   {
     id: "04",
     slug: "manga-jepang",
     label: "04. Manga Jepang",
-    queries: ["shonen manga tankobon", "seinen manga graphic novel", "classic japanese manga"]
+    queries: ["japanese manga", "manga graphic novel", "shonen manga"]
   },
   {
     id: "05",
     slug: "manhwa-manhua",
     label: "05. Manhwa & Manhua",
-    queries: ["manhwa korean comic", "manhua chinese comic", "webtoon graphic novel"]
+    queries: ["manhwa comic", "manhua comic", "graphic novel comics"]
   },
   {
     id: "06",
     slug: "komik-superhero-petualangan",
     label: "06. Komik Petualangan & Superhero",
-    queries: ["adventure comic book graphic novel", "sci fi fantasy comic anthology", "detective mystery comic book"]
+    queries: ["adventure comic book", "superhero comic", "fantasy comic"]
   },
   {
     id: "07",
     slug: "komik-edukasi-sejarah",
     label: "07. Komik Edukasi & Sejarah",
-    queries: ["educational comic history science", "illustrated history comic book", "biography comic graphic novel"]
+    queries: ["educational comic", "history comic book", "illustrated story"]
   },
   {
     id: "08",
     slug: "komik-lainnya",
     label: "08. Komik & Karya Bergambar Lainnya",
-    queries: ["comic strip collection", "illustrated story book comics", "independent graphic novel"]
+    queries: ["comic strip", "comics collection", "illustrated book"]
+  }
+];
+
+const SEED_COMICS = [
+  {
+    id: "seed_one_piece_catalog",
+    ia_identifier: "",
+    embed_url: "",
+    title: "One Piece — Indeks Katalog Seri Komik",
+    creators: ["Eiichiro Oda"],
+    publisher: "Katalog Layanan Perpustakaan",
+    published_date: "1997",
+    language: "ID",
+    category: "one-piece",
+    category_label: "01. One Piece",
+    topic_query: "one piece manga eiichiro oda",
+    thumbnail: "https://cdn-icons-png.flaticon.com/512/13/13973.png",
+    info_url: "https://openlibrary.org/search?q=one+piece+manga"
+  },
+  {
+    id: "seed_naruto_catalog",
+    ia_identifier: "",
+    embed_url: "",
+    title: "Naruto — Indeks Katalog Seri Komik",
+    creators: ["Masashi Kishimoto"],
+    publisher: "Katalog Layanan Perpustakaan",
+    published_date: "1999",
+    language: "ID",
+    category: "naruto-boruto",
+    category_label: "02. Naruto & Boruto",
+    topic_query: "naruto manga masashi kishimoto",
+    thumbnail: "https://cdn-icons-png.flaticon.com/512/13/13973.png",
+    info_url: "https://openlibrary.org/search?q=naruto+manga"
+  },
+  {
+    id: "seed_boruto_catalog",
+    ia_identifier: "",
+    embed_url: "",
+    title: "Boruto: Naruto Next Generations — Indeks Katalog Komik",
+    creators: ["Ukyo Kodachi", "Masashi Kishimoto", "Mikio Ikemoto"],
+    publisher: "Katalog Layanan Perpustakaan",
+    published_date: "2016",
+    language: "ID",
+    category: "naruto-boruto",
+    category_label: "02. Naruto & Boruto",
+    topic_query: "boruto manga",
+    thumbnail: "https://cdn-icons-png.flaticon.com/512/13/13973.png",
+    info_url: "https://openlibrary.org/search?q=boruto+manga"
+  },
+  {
+    id: "seed_classic_comics_ia",
+    ia_identifier: "cb_classic_comics_archive",
+    embed_url: "",
+    title: "Arsip Komik Klasik & Cerita Bergambar Jadul",
+    creators: ["Arsip Publik"],
+    publisher: "Internet Archive",
+    published_date: "",
+    language: "EN",
+    category: "komik-jadul",
+    category_label: "03. Komik Jadul & Arsip Klasik",
+    topic_query: "classic comics",
+    thumbnail: "https://cdn-icons-png.flaticon.com/512/13/13973.png",
+    info_url: "https://archive.org/details/cb_classic_comics_archive"
   }
 ];
 
@@ -103,8 +166,8 @@ function buildRichComicDescription(meta) {
   const publisherPart = meta.publisher && meta.publisher !== "Penerbit Resmi"
     ? ` oleh ${meta.publisher}`
     : "";
-  const intro = `Entri komik "${meta.title}"${yearPart} oleh ${creatorsStr}${publisherPart} dikategorikan pada rak ${meta.categoryLabel} (kata kunci: ${meta.topic_query}).`;
-  const note = `Layanan perpustakaan ini berfungsi sebagai sarana penelusuran katalog komik; hak cipta dan kepemilikan karya sepenuhnya milik penulis, ilustrator, penerbit, atau pemilik resminya.`;
+  const intro = `Entri komik "${meta.title}"${yearPart} oleh ${creatorsStr}${publisherPart} dikategorikan pada rak ${meta.categoryLabel} (topik: ${meta.topic_query}).`;
+  const note = `Layanan perpustakaan ini berfungsi sebagai sarana katalog dan penelusuran informasi komik; hak cipta dan kepemilikan karya sepenuhnya milik penulis, ilustrator, penerbit, atau pemilik resminya.`;
 
   if (rawDesc.length >= 140) return `${rawDesc} ${note}`.trim();
   if (rawDesc.length > 0) return `${intro} Ringkasan: ${rawDesc}. ${note}`.trim();
@@ -194,7 +257,7 @@ function writeShards(allComics) {
 
 async function fetchFromInternetArchiveComics(qItem, pageNum) {
   const q = `(${qItem.query}) AND mediatype:texts`;
-  const url = `https://archive.org/services/search/v1/scrape?q=${encodeURIComponent(q)}&fields=identifier,title,creator,date,language,description,subject&count=25&page=${pageNum}`;
+  const url = `https://archive.org/services/search/v1/scrape?q=${encodeURIComponent(q)}&fields=identifier,title,creator,date,language,description&count=25&page=${pageNum}`;
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; KialdevaroComicBot/1.0)" },
@@ -280,6 +343,48 @@ async function fetchFromGoogleBooksComics(qItem, startIndex) {
   }
 }
 
+async function fetchFromOpenLibraryComics(qItem, pageNum) {
+  const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(qItem.query)}&page=${pageNum}&limit=25`;
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; KialdevaroComicBot/1.0)" },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    if (!json || !Array.isArray(json.docs)) return [];
+
+    return json.docs
+      .filter((d) => d && d.key && d.title)
+      .map((d) => {
+        const cleanKey = String(d.key).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const coverId = d.cover_i;
+        const item = {
+          id: `ol_${cleanKey}`,
+          ia_identifier: "",
+          embed_url: "",
+          title: cleanText(d.title),
+          creators: Array.isArray(d.author_name) && d.author_name.length > 0
+            ? d.author_name.slice(0, 4).map((a) => cleanText(a))
+            : ["Kreator / Penulis Tidak Tercatat"],
+          publisher: Array.isArray(d.publisher) && d.publisher.length > 0 ? cleanText(d.publisher[0]) : "Penerbit Resmi",
+          published_date: d.first_publish_year ? String(d.first_publish_year) : "",
+          language: Array.isArray(d.language) && d.language.length > 0 ? cleanText(d.language[0]) : "",
+          category: qItem.category,
+          category_label: qItem.categoryLabel,
+          topic_query: qItem.query,
+          thumbnail: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : "",
+          description: "",
+          info_url: `https://openlibrary.org${d.key}`
+        };
+        item.description = buildRichComicDescription(item);
+        return item;
+      });
+  } catch {
+    return [];
+  }
+}
+
 async function run() {
   const queue = buildQueryQueue();
   const existing = loadExistingComics();
@@ -306,7 +411,11 @@ async function run() {
 
     const iaItems = await fetchFromInternetArchiveComics(qItem, pageNum);
     const gbItems = await fetchFromGoogleBooksComics(qItem, currentOffset);
-    const items = [...iaItems, ...gbItems];
+    let items = [...iaItems, ...gbItems];
+
+    if (items.length === 0) {
+      items = await fetchFromOpenLibraryComics(qItem, pageNum);
+    }
 
     if (items.length > 0) {
       for (const comic of items) {
@@ -342,6 +451,17 @@ async function run() {
 
     queryCursor = (queryCursor + 1) % queue.length;
     await new Promise((r) => setTimeout(r, 700));
+  }
+
+  if (mapById.size === 0) {
+    for (const seed of SEED_COMICS) {
+      const withDesc = {
+        ...seed,
+        description: buildRichComicDescription(seed)
+      };
+      mapById.set(withDesc.id, withDesc);
+      addedCount++;
+    }
   }
 
   const allComics = Array.from(mapById.values());
