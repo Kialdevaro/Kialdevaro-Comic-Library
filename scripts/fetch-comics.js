@@ -1,0 +1,357 @@
+const fs = require("fs");
+const path = require("path");
+
+const ROOT_DIR = path.join(__dirname, "..");
+const INDEX_PATH = path.join(ROOT_DIR, "index.json");
+const STATE_PATH = path.join(__dirname, "comics-state.json");
+
+const SHARD_SIZE = 1000;
+const MAX_RESULTS_PER_CALL = 40;
+const QUERIES_PER_RUN = 12;
+
+const COMIC_CATEGORIES = [
+  {
+    id: "01",
+    slug: "one-piece",
+    label: "01. One Piece",
+    queries: ["one piece manga eiichiro oda", "one piece comic volume", "one piece graphic novel"]
+  },
+  {
+    id: "02",
+    slug: "naruto-boruto",
+    label: "02. Naruto & Boruto",
+    queries: ["naruto manga masashi kishimoto", "boruto manga naruto next generations", "naruto comic shippuden"]
+  },
+  {
+    id: "03",
+    slug: "komik-jadul",
+    label: "03. Komik Jadul & Arsip Klasik",
+    queries: ["classic comics golden silver age", "vintage comic book archive", "komik lama cerita bergambar", "retro comic strip anthology"]
+  },
+  {
+    id: "04",
+    slug: "manga-jepang",
+    label: "04. Manga Jepang",
+    queries: ["shonen manga tankobon", "seinen manga graphic novel", "classic japanese manga"]
+  },
+  {
+    id: "05",
+    slug: "manhwa-manhua",
+    label: "05. Manhwa & Manhua",
+    queries: ["manhwa korean comic", "manhua chinese comic", "webtoon graphic novel"]
+  },
+  {
+    id: "06",
+    slug: "komik-superhero-petualangan",
+    label: "06. Komik Petualangan & Superhero",
+    queries: ["adventure comic book graphic novel", "sci fi fantasy comic anthology", "detective mystery comic book"]
+  },
+  {
+    id: "07",
+    slug: "komik-edukasi-sejarah",
+    label: "07. Komik Edukasi & Sejarah",
+    queries: ["educational comic history science", "illustrated history comic book", "biography comic graphic novel"]
+  },
+  {
+    id: "08",
+    slug: "komik-lainnya",
+    label: "08. Komik & Karya Bergambar Lainnya",
+    queries: ["comic strip collection", "illustrated story book comics", "independent graphic novel"]
+  }
+];
+
+function buildQueryQueue() {
+  const queue = [];
+  for (const cat of COMIC_CATEGORIES) {
+    for (const q of cat.queries) {
+      queue.push({
+        categoryId: cat.id,
+        category: cat.slug,
+        categoryLabel: cat.label,
+        query: q
+      });
+    }
+  }
+  return queue;
+}
+
+function cleanText(text = "") {
+  if (!text) return "";
+  return String(text)
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/p>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function toHttpsUrl(url = "") {
+  if (!url) return "";
+  return String(url).replace(/^http:\/\//i, "https://");
+}
+
+function buildRichComicDescription(meta) {
+  const rawDesc = cleanText(meta.description || "");
+  const creatorsStr = Array.isArray(meta.creators) && meta.creators.length > 0
+    ? meta.creators.join(", ")
+    : "Kreator / Penulis Tidak Tercatat";
+  const yearPart = meta.published_date ? ` (${meta.published_date})` : "";
+  const publisherPart = meta.publisher && meta.publisher !== "Penerbit Resmi"
+    ? ` oleh ${meta.publisher}`
+    : "";
+  const intro = `Entri komik "${meta.title}"${yearPart} oleh ${creatorsStr}${publisherPart} dikategorikan pada rak ${meta.categoryLabel} (kata kunci: ${meta.topic_query}).`;
+  const note = `Layanan perpustakaan ini berfungsi sebagai sarana penelusuran katalog komik; hak cipta dan kepemilikan karya sepenuhnya milik penulis, ilustrator, penerbit, atau pemilik resminya.`;
+
+  if (rawDesc.length >= 140) return `${rawDesc} ${note}`.trim();
+  if (rawDesc.length > 0) return `${intro} Ringkasan: ${rawDesc}. ${note}`.trim();
+  return `${intro} ${note}`.trim();
+}
+
+function readJsonSafe(filePath, fallback) {
+  if (!fs.existsSync(filePath)) return fallback;
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+  } catch {
+    return fallback;
+  }
+}
+
+function loadExistingComics() {
+  const collected = [];
+  const loadedFiles = new Set();
+  const indexData = readJsonSafe(INDEX_PATH, null);
+
+  if (indexData && Array.isArray(indexData.shards)) {
+    for (const shardFile of indexData.shards) {
+      const fullPath = path.join(ROOT_DIR, shardFile);
+      if (loadedFiles.has(fullPath)) continue;
+      loadedFiles.add(fullPath);
+      const list = readJsonSafe(fullPath, []);
+      if (Array.isArray(list)) collected.push(...list);
+    }
+  }
+
+  for (const fname of fs.readdirSync(ROOT_DIR)) {
+    if (/^comics-\d+\.json$/.test(fname)) {
+      const fullPath = path.join(ROOT_DIR, fname);
+      if (loadedFiles.has(fullPath)) continue;
+      loadedFiles.add(fullPath);
+      const list = readJsonSafe(fullPath, []);
+      if (Array.isArray(list)) collected.push(...list);
+    }
+  }
+
+  return collected;
+}
+
+function writeShards(allComics) {
+  const shardNames = [];
+  const totalShards = Math.max(1, Math.ceil(allComics.length / SHARD_SIZE));
+
+  for (let i = 0; i < totalShards; i++) {
+    const start = i * SHARD_SIZE;
+    const chunk = allComics.slice(start, start + SHARD_SIZE);
+    const shardName = `comics-${i + 1}.json`;
+    fs.writeFileSync(path.join(ROOT_DIR, shardName), JSON.stringify(chunk, null, 2) + "\n", "utf8");
+    shardNames.push(shardName);
+  }
+
+  for (const fname of fs.readdirSync(ROOT_DIR)) {
+    if (/^comics-\d+\.json$/.test(fname) && !shardNames.includes(fname)) {
+      fs.unlinkSync(path.join(ROOT_DIR, fname));
+    }
+  }
+
+  const categoryCounts = {};
+  for (const c of allComics) {
+    const key = c.category || "komik-lainnya";
+    categoryCounts[key] = (categoryCounts[key] || 0) + 1;
+  }
+
+  fs.writeFileSync(
+    INDEX_PATH,
+    JSON.stringify(
+      {
+        title: "Katalog Layanan Perpustakaan Komik",
+        total_comics: allComics.length,
+        shard_size: SHARD_SIZE,
+        shards: shardNames,
+        categories: categoryCounts,
+        updated_at: new Date().toISOString()
+      },
+      null,
+      2
+    ) + "\n",
+    "utf8"
+  );
+
+  return shardNames;
+}
+
+async function fetchFromInternetArchiveComics(qItem, pageNum) {
+  const q = `(${qItem.query}) AND mediatype:texts`;
+  const url = `https://archive.org/services/search/v1/scrape?q=${encodeURIComponent(q)}&fields=identifier,title,creator,date,language,description,subject&count=25&page=${pageNum}`;
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; KialdevaroComicBot/1.0)" },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    const docs = Array.isArray(json && json.items) ? json.items : [];
+
+    return docs
+      .filter((d) => d && d.identifier && d.title)
+      .map((d) => {
+        const identifier = String(d.identifier).trim();
+        const rawCreator = Array.isArray(d.creator) ? d.creator.join(", ") : (d.creator || "");
+        const creators = rawCreator
+          ? String(rawCreator).split(",").map((a) => cleanText(a)).filter(Boolean).slice(0, 4)
+          : ["Kreator / Penulis Tidak Tercatat"];
+
+        const item = {
+          id: `ia_${identifier}`,
+          ia_identifier: identifier,
+          embed_url: `https://archive.org/embed/${encodeURIComponent(identifier)}`,
+          title: cleanText(Array.isArray(d.title) ? d.title[0] : d.title),
+          creators: creators.length > 0 ? creators : ["Kreator / Penulis Tidak Tercatat"],
+          publisher: "Internet Archive",
+          published_date: d.date ? cleanText(String(d.date)).slice(0, 10) : "",
+          language: Array.isArray(d.language) ? cleanText(String(d.language[0] || "")) : cleanText(String(d.language || "")),
+          category: qItem.category,
+          category_label: qItem.categoryLabel,
+          topic_query: qItem.query,
+          thumbnail: `https://archive.org/services/img/${encodeURIComponent(identifier)}`,
+          description: cleanText(Array.isArray(d.description) ? d.description.join(" ") : (d.description || "")),
+          info_url: `https://archive.org/details/${encodeURIComponent(identifier)}`
+        };
+        item.description = buildRichComicDescription(item);
+        return item;
+      });
+  } catch {
+    return [];
+  }
+}
+
+async function fetchFromGoogleBooksComics(qItem, startIndex) {
+  const apiKey = process.env.GOOGLE_BOOKS_API_KEY ? `&key=${encodeURIComponent(process.env.GOOGLE_BOOKS_API_KEY)}` : "";
+  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qItem.query)}&startIndex=${startIndex}&maxResults=${MAX_RESULTS_PER_CALL}${apiKey}`;
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; KialdevaroComicBot/1.0)" },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    if (!json || !Array.isArray(json.items)) return [];
+
+    return json.items
+      .filter((v) => v && v.id && v.volumeInfo && v.volumeInfo.title)
+      .map((v) => {
+        const info = v.volumeInfo;
+        const imgs = info.imageLinks || {};
+        const item = {
+          id: `gb_${v.id}`,
+          ia_identifier: "",
+          embed_url: "",
+          title: cleanText(info.title),
+          creators: Array.isArray(info.authors) && info.authors.length > 0
+            ? info.authors.map((a) => cleanText(a)).filter(Boolean)
+            : ["Kreator / Penulis Tidak Tercatat"],
+          publisher: cleanText(info.publisher || "Penerbit Resmi"),
+          published_date: cleanText(info.publishedDate || ""),
+          language: cleanText(info.language || ""),
+          category: qItem.category,
+          category_label: qItem.categoryLabel,
+          topic_query: qItem.query,
+          thumbnail: toHttpsUrl(imgs.thumbnail || imgs.smallThumbnail || imgs.medium || ""),
+          description: cleanText(info.description || ""),
+          info_url: toHttpsUrl(info.infoLink || info.canonicalVolumeLink || info.previewLink || "")
+        };
+        item.description = buildRichComicDescription(item);
+        return item;
+      });
+  } catch {
+    return [];
+  }
+}
+
+async function run() {
+  const queue = buildQueryQueue();
+  const existing = loadExistingComics();
+  const mapById = new Map();
+
+  for (const c of existing) {
+    if (c && c.id && !mapById.has(String(c.id))) {
+      mapById.set(String(c.id), c);
+    }
+  }
+
+  const state = readJsonSafe(STATE_PATH, { queryCursor: 0, offsets: {} });
+  let queryCursor = typeof state.queryCursor === "number" ? state.queryCursor : 0;
+  const offsets = state.offsets && typeof state.offsets === "object" ? state.offsets : {};
+
+  let addedCount = 0;
+  let updatedCount = 0;
+
+  for (let step = 0; step < QUERIES_PER_RUN; step++) {
+    const qItem = queue[queryCursor % queue.length];
+    const slotKey = `${qItem.category}::${qItem.query}`;
+    const currentOffset = Number(offsets[slotKey] || 0);
+    const pageNum = Math.floor(currentOffset / 25) + 1;
+
+    const iaItems = await fetchFromInternetArchiveComics(qItem, pageNum);
+    const gbItems = await fetchFromGoogleBooksComics(qItem, currentOffset);
+    const items = [...iaItems, ...gbItems];
+
+    if (items.length > 0) {
+      for (const comic of items) {
+        const key = String(comic.id);
+        if (!mapById.has(key)) {
+          mapById.set(key, comic);
+          addedCount++;
+        } else {
+          const prev = mapById.get(key);
+          const merged = {
+            ...prev,
+            ia_identifier: comic.ia_identifier || prev.ia_identifier || "",
+            embed_url: comic.embed_url || prev.embed_url || "",
+            thumbnail: comic.thumbnail || prev.thumbnail,
+            info_url: comic.info_url || prev.info_url
+          };
+          merged.description = buildRichComicDescription({
+            ...merged,
+            description: (comic.description && comic.description.length > (prev.description || "").length)
+              ? comic.description
+              : prev.description
+          });
+          mapById.set(key, merged);
+          updatedCount++;
+        }
+      }
+
+      const nextOffset = currentOffset + MAX_RESULTS_PER_CALL;
+      offsets[slotKey] = nextOffset >= 500 ? 0 : nextOffset;
+    } else {
+      offsets[slotKey] = 0;
+    }
+
+    queryCursor = (queryCursor + 1) % queue.length;
+    await new Promise((r) => setTimeout(r, 700));
+  }
+
+  const allComics = Array.from(mapById.values());
+  fs.writeFileSync(STATE_PATH, JSON.stringify({ queryCursor, offsets }, null, 2) + "\n", "utf8");
+  const shardNames = writeShards(allComics);
+
+  console.log(`Selesai. Total: ${allComics.length} komik, Baru: ${addedCount}, Diperbarui: ${updatedCount}, Shards: ${shardNames.join(", ")}`);
+}
+
+run().catch((err) => {
+  console.error("Fatal error:", err);
+  process.exit(1);
+});
