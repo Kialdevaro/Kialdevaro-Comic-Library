@@ -162,16 +162,26 @@ function buildRichComicDescription(meta) {
   const creatorsStr = Array.isArray(meta.creators) && meta.creators.length > 0
     ? meta.creators.join(", ")
     : "Kreator / Penulis Tidak Tercatat";
-  const yearPart = meta.published_date ? ` (${meta.published_date})` : "";
-  const publisherPart = meta.publisher && meta.publisher !== "Penerbit Resmi"
-    ? ` oleh ${meta.publisher}`
+  const catLabel = meta.category_label || meta.category || "08. Komik & Karya Bergambar Lainnya";
+  const topicStr = meta.topic_query || catLabel;
+  const pubStr = meta.publisher && meta.publisher !== "Penerbit Resmi"
+    ? ` yang diterbitkan oleh ${meta.publisher}`
     : "";
-  const intro = `Entri komik "${meta.title}"${yearPart} oleh ${creatorsStr}${publisherPart} dikategorikan pada rak ${meta.categoryLabel} (topik: ${meta.topic_query}).`;
-  const note = `Layanan perpustakaan ini berfungsi sebagai sarana katalog dan penelusuran informasi komik; hak cipta dan kepemilikan karya sepenuhnya milik penulis, ilustrator, penerbit, atau pemilik resminya.`;
+  const yearStr = meta.published_date ? ` pada tahun ${meta.published_date}` : "";
+  const langStr = meta.language ? ` Bahasa entri tercatat sebagai ${String(meta.language).toUpperCase()}.` : "";
 
-  if (rawDesc.length >= 140) return `${rawDesc} ${note}`.trim();
-  if (rawDesc.length > 0) return `${intro} Ringkasan: ${rawDesc}. ${note}`.trim();
-  return `${intro} ${note}`.trim();
+  const openingParagraph = `Karya komik dan ilustrasi berjudul "${meta.title}" disusun oleh ${creatorsStr}${pubStr}${yearStr}, dan ditempatkan di dalam klasifikasi ${catLabel} berdasarkan kata kunci penelusuran "${topicStr}".`;
+
+  const detailParagraph = rawDesc.length > 0
+    ? `Ringkasan arsip dan katalog mencatat informasi berikut: ${rawDesc}`
+    : `Entri ini tercatat dalam indeks katalog perpustakaan sebagai rujukan metadata untuk membantu pembaca mengenali judul, kreator, tahun rilis, serta konteks topik "${topicStr}" pada kategori ${catLabel}.`;
+
+  const serviceParagraph = `Layanan perpustakaan ini berperan sebagai media katalog dan penelusuran informasi untuk memudahkan pengguna menemukan referensi komik, memeriksa detail penerbitan, serta mengakses tautan sumber atau pemutar arsip bila tersedia.${langStr} Kami tidak mengklaim kepemilikan atas karya ini; seluruh hak cipta, merek, ilustrasi, alur cerita, dan hak penerbitan sepenuhnya milik kreator, ilustrator, penerbit, atau pemegang hak resminya.`;
+
+  if (rawDesc.length >= 160) {
+    return `${openingParagraph} ${detailParagraph} ${serviceParagraph}`.trim();
+  }
+  return `${openingParagraph}\n\n${detailParagraph}\n\n${serviceParagraph}`.trim();
 }
 
 function readJsonSafe(filePath, fallback) {
