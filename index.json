@@ -1,0 +1,10 @@
+{
+  "title": "Katalog Layanan Perpustakaan Komik",
+  "total_comics": 0,
+  "shard_size": 1000,
+  "shards": [
+    "comics-1.json"
+  ],
+  "categories": {},
+  "updated_at": "2026-12-03T00:58:56.618Z"
+}
