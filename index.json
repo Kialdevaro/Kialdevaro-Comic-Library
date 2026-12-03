@@ -1,10 +1,16 @@
 {
   "title": "Katalog Layanan Perpustakaan Komik",
-  "total_comics": 0,
+  "total_comics": 209,
   "shard_size": 1000,
   "shards": [
     "comics-1.json"
   ],
-  "categories": {},
-  "updated_at": "2026-12-03T01:08:39.060Z"
+  "categories": {
+    "komik-lainnya": 25,
+    "one-piece": 41,
+    "naruto-boruto": 45,
+    "komik-jadul": 73,
+    "manga-jepang": 25
+  },
+  "updated_at": "2026-12-03T01:12:50.607Z"
 }
