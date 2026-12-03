@@ -1,5 +1,5 @@
 {
-  "queryCursor": 11,
+  "queryCursor": 23,
   "offsets": {
     "one-piece::one piece manga eiichiro oda": 40,
     "one-piece::one piece comic volume": 0,
@@ -34,6 +34,18 @@
     "komik-jadul::vintage comic book": 40,
     "komik-jadul::retro comics archive": 0,
     "komik-jadul::golden age comics": 40,
-    "manga-jepang::japanese manga": 40
+    "manga-jepang::japanese manga": 40,
+    "manga-jepang::manga graphic novel": 40,
+    "manga-jepang::shonen manga": 40,
+    "manhwa-manhua::manhwa comic": 40,
+    "manhwa-manhua::manhua comic": 40,
+    "manhwa-manhua::graphic novel comics": 40,
+    "komik-superhero-petualangan::adventure comic book": 40,
+    "komik-superhero-petualangan::superhero comic": 40,
+    "komik-superhero-petualangan::fantasy comic": 40,
+    "komik-edukasi-sejarah::educational comic": 40,
+    "komik-edukasi-sejarah::history comic book": 40,
+    "komik-edukasi-sejarah::illustrated story": 40,
+    "komik-lainnya::comic strip": 40
   }
 }
