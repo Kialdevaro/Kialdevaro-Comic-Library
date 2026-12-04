@@ -1,5 +1,5 @@
 {
-  "queryCursor": 9,
+  "queryCursor": 21,
   "offsets": {
     "one-piece::one piece manga eiichiro oda": 120,
     "one-piece::one piece comic volume": 0,
@@ -33,21 +33,21 @@
     "komik-jadul::classic comics": 120,
     "komik-jadul::vintage comic book": 120,
     "komik-jadul::retro comics archive": 0,
-    "komik-jadul::golden age comics": 80,
-    "manga-jepang::japanese manga": 80,
-    "manga-jepang::manga graphic novel": 80,
-    "manga-jepang::shonen manga": 80,
-    "manhwa-manhua::manhwa comic": 80,
-    "manhwa-manhua::manhua comic": 0,
-    "manhwa-manhua::graphic novel comics": 80,
-    "komik-superhero-petualangan::adventure comic book": 80,
-    "komik-superhero-petualangan::superhero comic": 80,
-    "komik-superhero-petualangan::fantasy comic": 80,
-    "komik-edukasi-sejarah::educational comic": 80,
-    "komik-edukasi-sejarah::history comic book": 80,
+    "komik-jadul::golden age comics": 120,
+    "manga-jepang::japanese manga": 120,
+    "manga-jepang::manga graphic novel": 120,
+    "manga-jepang::shonen manga": 120,
+    "manhwa-manhua::manhwa comic": 120,
+    "manhwa-manhua::manhua comic": 40,
+    "manhwa-manhua::graphic novel comics": 120,
+    "komik-superhero-petualangan::adventure comic book": 120,
+    "komik-superhero-petualangan::superhero comic": 120,
+    "komik-superhero-petualangan::fantasy comic": 120,
+    "komik-edukasi-sejarah::educational comic": 120,
+    "komik-edukasi-sejarah::history comic book": 120,
     "komik-edukasi-sejarah::illustrated story": 80,
     "komik-lainnya::comic strip": 80,
     "komik-lainnya::comics collection": 80
   },
-  "last_run": "2026-12-04T14:18:43.835Z"
+  "last_run": "2026-12-04T22:19:47.767Z"
 }
