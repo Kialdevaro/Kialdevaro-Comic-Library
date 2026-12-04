@@ -221,6 +221,17 @@ function loadExistingComics() {
   return collected;
 }
 
+function sortComicsNewestFirst(comics) {
+  return [...comics].sort((a, b) => {
+    const timeA = Date.parse((a && (a.updated_at || a.added_at)) || 0) || 0;
+    const timeB = Date.parse((b && (b.updated_at || b.added_at)) || 0) || 0;
+    if (timeB !== timeA) return timeB - timeA;
+    const numA = Number(String((a && a.id) || "").replace(/\D+/g, "")) || 0;
+    const numB = Number(String((b && b.id) || "").replace(/\D+/g, "")) || 0;
+    return numB - numA;
+  });
+}
+
 function writeShards(allComics) {
   const shardNames = [];
   const totalShards = Math.max(1, Math.ceil(allComics.length / SHARD_SIZE));
@@ -400,11 +411,17 @@ async function run() {
   const existing = loadExistingComics();
   const mapById = new Map();
 
-  for (const c of existing) {
+  existing.forEach((c, index) => {
     if (c && c.id && !mapById.has(String(c.id))) {
-      mapById.set(String(c.id), c);
+      const fallbackMs = Date.now() - ((existing.length - index) * 1000);
+      const fallbackIso = new Date(fallbackMs).toISOString();
+      mapById.set(String(c.id), {
+        added_at: c.added_at || fallbackIso,
+        updated_at: c.updated_at || c.added_at || fallbackIso,
+        ...c
+      });
     }
-  }
+  });
 
   const state = readJsonSafe(STATE_PATH, { queryCursor: 0, offsets: {} });
   let queryCursor = typeof state.queryCursor === "number" ? state.queryCursor : 0;
@@ -430,8 +447,13 @@ async function run() {
     if (items.length > 0) {
       for (const comic of items) {
         const key = String(comic.id);
+        const nowIso = new Date().toISOString();
         if (!mapById.has(key)) {
-          mapById.set(key, comic);
+          mapById.set(key, {
+            ...comic,
+            added_at: nowIso,
+            updated_at: nowIso
+          });
           addedCount++;
         } else {
           const prev = mapById.get(key);
@@ -440,7 +462,9 @@ async function run() {
             ia_identifier: comic.ia_identifier || prev.ia_identifier || "",
             embed_url: comic.embed_url || prev.embed_url || "",
             thumbnail: comic.thumbnail || prev.thumbnail,
-            info_url: comic.info_url || prev.info_url
+            info_url: comic.info_url || prev.info_url,
+            added_at: prev.added_at || nowIso,
+            updated_at: nowIso
           };
           merged.description = buildRichComicDescription({
             ...merged,
@@ -465,17 +489,20 @@ async function run() {
 
   if (mapById.size === 0) {
     for (const seed of SEED_COMICS) {
+      const nowIso = new Date().toISOString();
       const withDesc = {
         ...seed,
-        description: buildRichComicDescription(seed)
+        description: buildRichComicDescription(seed),
+        added_at: nowIso,
+        updated_at: nowIso
       };
       mapById.set(withDesc.id, withDesc);
       addedCount++;
     }
   }
 
-  const allComics = Array.from(mapById.values());
-  fs.writeFileSync(STATE_PATH, JSON.stringify({ queryCursor, offsets }, null, 2) + "\n", "utf8");
+  const allComics = sortComicsNewestFirst(Array.from(mapById.values()));
+  fs.writeFileSync(STATE_PATH, JSON.stringify({ queryCursor, offsets, last_run: new Date().toISOString() }, null, 2) + "\n", "utf8");
   const shardNames = writeShards(allComics);
 
   console.log(`Selesai. Total: ${allComics.length} komik, Baru: ${addedCount}, Diperbarui: ${updatedCount}, Shards: ${shardNames.join(", ")}`);
