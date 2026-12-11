@@ -1,10 +1,10 @@
 {
-  "queryCursor": 2,
+  "queryCursor": 14,
   "offsets": {
     "one-piece::one piece manga eiichiro oda": 160,
     "one-piece::one piece comic volume": 0,
     "one-piece::one piece graphic novel": 0,
-    "naruto-boruto::naruto manga masashi kishimoto": 160,
+    "naruto-boruto::naruto manga masashi kishimoto": 0,
     "naruto-boruto::boruto manga naruto next generations": 0,
     "naruto-boruto::naruto comic shippuden": 0,
     "komik-jadul::classic comics golden silver age": 0,
@@ -27,17 +27,17 @@
     "komik-lainnya::illustrated story book comics": 0,
     "komik-lainnya::illustrated book": 400,
     "one-piece::one piece comic": 80,
-    "one-piece::one piece adventure": 40,
-    "naruto-boruto::boruto manga": 40,
-    "naruto-boruto::naruto comic": 120,
-    "komik-jadul::classic comics": 360,
-    "komik-jadul::vintage comic book": 160,
+    "one-piece::one piece adventure": 80,
+    "naruto-boruto::boruto manga": 0,
+    "naruto-boruto::naruto comic": 160,
+    "komik-jadul::classic comics": 400,
+    "komik-jadul::vintage comic book": 200,
     "komik-jadul::retro comics archive": 0,
-    "komik-jadul::golden age comics": 360,
-    "manga-jepang::japanese manga": 360,
-    "manga-jepang::manga graphic novel": 360,
-    "manga-jepang::shonen manga": 360,
-    "manhwa-manhua::manhwa comic": 360,
+    "komik-jadul::golden age comics": 400,
+    "manga-jepang::japanese manga": 400,
+    "manga-jepang::manga graphic novel": 400,
+    "manga-jepang::shonen manga": 400,
+    "manhwa-manhua::manhwa comic": 400,
     "manhwa-manhua::manhua comic": 40,
     "manhwa-manhua::graphic novel comics": 360,
     "komik-superhero-petualangan::adventure comic book": 360,
@@ -49,5 +49,5 @@
     "komik-lainnya::comic strip": 360,
     "komik-lainnya::comics collection": 360
   },
-  "last_run": "2026-12-10T17:42:45.103Z"
+  "last_run": "2026-12-11T08:52:38.458Z"
 }
