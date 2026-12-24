@@ -11,14 +11,14 @@
     "comics-6.json"
   ],
   "categories": {
-    "komik-jadul": 743,
-    "komik-lainnya": 930,
-    "naruto-boruto": 151,
-    "one-piece": 372,
-    "manga-jepang": 939,
     "komik-edukasi-sejarah": 899,
     "komik-superhero-petualangan": 942,
-    "manhwa-manhua": 637
+    "komik-jadul": 743,
+    "manhwa-manhua": 637,
+    "one-piece": 372,
+    "manga-jepang": 939,
+    "komik-lainnya": 930,
+    "naruto-boruto": 151
   },
-  "updated_at": "2026-12-24T01:09:22.647Z"
+  "updated_at": "2026-12-24T09:48:51.082Z"
 }
