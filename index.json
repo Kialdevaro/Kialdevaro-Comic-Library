@@ -1,6 +1,6 @@
 {
   "title": "Katalog Layanan Perpustakaan Komik",
-  "total_comics": 5694,
+  "total_comics": 5700,
   "shard_size": 1000,
   "shards": [
     "comics-1.json",
@@ -11,14 +11,14 @@
     "comics-6.json"
   ],
   "categories": {
-    "komik-edukasi-sejarah": 908,
-    "komik-lainnya": 942,
-    "manhwa-manhua": 643,
-    "komik-superhero-petualangan": 959,
     "komik-jadul": 747,
-    "one-piece": 379,
+    "komik-lainnya": 946,
+    "naruto-boruto": 153,
     "manga-jepang": 963,
-    "naruto-boruto": 153
+    "one-piece": 381,
+    "komik-edukasi-sejarah": 908,
+    "manhwa-manhua": 643,
+    "komik-superhero-petualangan": 959
   },
-  "updated_at": "2026-12-31T21:11:43.737Z"
+  "updated_at": "2027-01-01T05:18:04.288Z"
 }
